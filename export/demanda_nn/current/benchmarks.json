@@ -1,0 +1,92 @@
+[
+  {
+    "modelo": "ensamble_nn_lgbm",
+    "familia": "Ensamble (NN + LGBM)",
+    "clima": "Cabeza (t)",
+    "mae": 2.4461,
+    "rmse": 4.1468,
+    "poisson": 1.7986,
+    "params": "—",
+    "estado": "Ganador global"
+  },
+  {
+    "modelo": "tcn_lags_clima",
+    "familia": "1D-CNN (TCN causal)",
+    "clima": "Cabeza (t)",
+    "mae": 2.4717,
+    "rmse": 4.2761,
+    "poisson": 1.8552,
+    "params": "105,457",
+    "estado": "En producción (NN)"
+  },
+  {
+    "modelo": "lgbm_lags",
+    "familia": "Árboles (LightGBM)",
+    "clima": "No",
+    "mae": 2.4866,
+    "rmse": 4.2183,
+    "poisson": 1.8456,
+    "params": "—",
+    "estado": "Baseline top"
+  },
+  {
+    "modelo": "gru_lags_clima",
+    "familia": "RNN (GRU 2 capas)",
+    "clima": "Cabeza (t)",
+    "mae": 2.4972,
+    "rmse": 4.2301,
+    "poisson": 1.8571,
+    "params": "60,929",
+    "estado": "Red recurrente"
+  },
+  {
+    "modelo": "lgbm_lags_clima",
+    "familia": "Árboles (LightGBM)",
+    "clima": "Sí (t)",
+    "mae": 2.5102,
+    "rmse": 4.2475,
+    "poisson": 1.8572,
+    "params": "—",
+    "estado": "Referencia"
+  },
+  {
+    "modelo": "gru_v2_clima_seq",
+    "familia": "RNN (GRU 2 capas)",
+    "clima": "Secuencia 168 h",
+    "mae": 2.5744,
+    "rmse": 4.3946,
+    "poisson": 1.9781,
+    "params": "122,513",
+    "estado": "Sobreajuste"
+  },
+  {
+    "modelo": "gru_lags",
+    "familia": "RNN (GRU 2 capas)",
+    "clima": "No",
+    "mae": 2.578,
+    "rmse": 4.3265,
+    "poisson": 1.9456,
+    "params": "60,033",
+    "estado": "Ablación"
+  },
+  {
+    "modelo": "promedio_historico",
+    "familia": "Estadístico",
+    "clima": "No",
+    "mae": 2.8751,
+    "rmse": 4.851,
+    "poisson": 2.2801,
+    "params": "—",
+    "estado": "Baseline"
+  },
+  {
+    "modelo": "seasonal_naive",
+    "familia": "Ingenuo (t-168h)",
+    "clima": "No",
+    "mae": 3.2155,
+    "rmse": 5.5406,
+    "poisson": 8.8352,
+    "params": "—",
+    "estado": "Baseline"
+  }
+]

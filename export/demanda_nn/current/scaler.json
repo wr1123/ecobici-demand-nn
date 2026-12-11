@@ -1,0 +1,29 @@
+{
+  "weather_cols": [
+    "temperature_c",
+    "humidity_pct",
+    "precipitation_mm",
+    "wind_kmh",
+    "pm10",
+    "pm2_5",
+    "us_aqi"
+  ],
+  "mean": {
+    "temperature_c": 17.02626465013378,
+    "humidity_pct": 57.912560108973224,
+    "precipitation_mm": 0.11932659665888577,
+    "wind_kmh": 5.163100175527344,
+    "pm10": 29.108194551948174,
+    "pm2_5": 27.944244013481473,
+    "us_aqi": 91.67098831646118
+  },
+  "std": {
+    "temperature_c": 4.8933464517124285,
+    "humidity_pct": 25.3284755985752,
+    "precipitation_mm": 0.6286429393643599,
+    "wind_kmh": 3.959512160064451,
+    "pm10": 16.44959787913999,
+    "pm2_5": 16.128055791667087,
+    "us_aqi": 26.509942238171952
+  }
+}
