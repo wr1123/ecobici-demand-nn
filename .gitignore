@@ -1,0 +1,29 @@
+# Entornos y caché Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Datos, artefactos pesados y checkpoints de PyTorch
+data/
+models/
+*.parquet
+*.duckdb
+*.csv
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.onnx
+checkpoints/
+runs/
+wandb/
+mlruns/
+
+# Secretos y archivos locales
+.env
+.env.*
+*.bak*
