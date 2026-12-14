@@ -1,23 +1,23 @@
 {
-  "active_model": "tcn_lags_clima",
+  "active_model": "gru_lags_clima",
   "best_overall": "ensamble_nn_lgbm",
-  "version": "v1.1.0",
+  "version": "v1.2.0",
   "artifact_mode": "production",
   "ensemble_weights": {
-    "lgbm_lags": 0.2244,
-    "gru_lags_clima": 0.4353,
-    "tcn_lags_clima": 0.3403
+    "lgbm_lags": 0.3333,
+    "gru_lags_clima": 0.1722,
+    "tcn_lags_clima": 0.4946
   },
-  "nn_mae": 2.4717,
-  "nn_rmse": 4.2761,
-  "nn_poisson": 1.8552,
-  "train_range": "2024-10 → 2026-03",
-  "valid_range": "2026-04 → 2026-06",
-  "test_range": "2026-07 → 2026-09",
+  "nn_mae": 2.6139,
+  "nn_rmse": 4.5554,
+  "nn_poisson": 2.0252,
+  "train_range": "2024-10 → 2026-05",
+  "valid_range": "2026-06 → 2026-08",
+  "test_range": "2026-09 → 2026-11",
   "horizon_hours": 24,
   "seq_len_hours": 168,
   "n_stations": 100,
-  "test_rows": 220765,
+  "test_rows": 218333,
   "loss": "PoissonNLLLoss",
   "hardware": "GTX 1650 (4 GB VRAM · FP16)"
 }

@@ -41,6 +41,7 @@ from dataset import (  # noqa: E402
     EcobiciWindowDataset,
     TRAIN_END,
     VALID_END,
+    TEST_END,
     WEATHER_COLS,
     load_prepared_arrays,
     metricas,
@@ -320,6 +321,28 @@ def train_and_eval_lgbm(bundle: dict, valid_dir: Path, preds_dir: Path) -> None:
     tm = save_split_preds(df, bundle["idx_test"], model.predict(te_sub[feats]), preds_dir / "lgbm_lags.parquet")
     log.info("lgbm_lags | VALID=%s | TEST=%s", vm, tm)
 
+    # Baselines estadísticos y LGBM + clima sobre el mismo split de prueba
+    sn_m = save_split_preds(df, bundle["idx_test"], te_sub["lag_168"].fillna(0.0).to_numpy(), preds_dir / "seasonal_naive.parquet")
+    grp_prom = tr_sub.groupby(["station_id", "hora", "dia_semana"])["demanda"].mean()
+    prom_pred = te_sub.set_index(["station_id", "hora", "dia_semana"]).index.map(grp_prom).to_numpy(dtype=float)
+    prom_pred = np.where(np.isnan(prom_pred), float(tr_sub["demanda"].mean()), prom_pred)
+    pr_m = save_split_preds(df, bundle["idx_test"], prom_pred, preds_dir / "promedio_historico.parquet")
+    log.info("seasonal_naive=%s | promedio_historico=%s", sn_m, pr_m)
+
+    df_lgb_c = pd.concat([df_lgb, df[WEATHER_COLS].reset_index(drop=True)], axis=1)
+    feats_c = feats + WEATHER_COLS
+    tr_c, va_c, te_c = df_lgb_c.iloc[bundle["idx_train"]], df_lgb_c.iloc[bundle["idx_valid"]], df_lgb_c.iloc[bundle["idx_test"]]
+    model_c = lgb.LGBMRegressor(
+        objective="poisson", n_estimators=600, learning_rate=0.05, num_leaves=63,
+        subsample_for_bin=200000, random_state=42, n_jobs=-1, verbose=-1,
+    )
+    model_c.fit(
+        tr_c[feats_c], tr_c["demanda"], eval_set=[(va_c[feats_c], va_c["demanda"])],
+        categorical_feature=["station_id"], callbacks=[lgb.early_stopping(40, verbose=False)],
+    )
+    tm_c = save_split_preds(df, bundle["idx_test"], model_c.predict(te_c[feats_c]), preds_dir / "lgbm_lags_clima.parquet")
+    log.info("lgbm_lags_clima | TEST=%s", tm_c)
+
 
 # ---------------------------------------------------------------------------
 # Ensamble, segmentos y exportación
@@ -427,7 +450,7 @@ def export_artifacts(
         ignore_index=True,
     )
     d_all["estacion"] = d_all["estacion"].astype(str)
-    clima_test = df.loc[df["ts"] >= VALID_END, ["ts", "precipitation_mm"]].drop_duplicates("ts")
+    clima_test = df.loc[(df["ts"] >= VALID_END) & (df["ts"] < TEST_END), ["ts", "precipitation_mm"]].drop_duplicates("ts")
     d_all = d_all.merge(clima_test, on="ts", how="left")
     d_all["lluvia"] = np.where(d_all["precipitation_mm"] >= 0.1, "Lluvia (≥ 0.1 mm)", "Seco (< 0.1 mm)")
     d_all["franja"] = np.where(d_all["ts"].dt.hour.isin([7, 8, 9, 17, 18, 19]), "Hora pico (7-9, 17-19)", "Fuera de pico")
@@ -458,7 +481,7 @@ def export_artifacts(
     (export_dir / "segments.json").write_text(
         json.dumps(
             {
-                "nota": f"Resultados reales en test (jul–sep 2026, n={test_rows:,}). Comparando lgbm_lags vs. {best_nn}.",
+                "nota": f"Resultados reales en test ({VALID_END.strftime('%Y-%m')} → {(TEST_END - pd.Timedelta(hours=1)).strftime('%Y-%m')}, n={test_rows:,}). Comparando lgbm_lags vs. {best_nn}.",
                 "best_nn": best_nn,
                 "items": seg_items,
             },
@@ -513,9 +536,9 @@ def export_artifacts(
         "nn_mae": nn_row["mae"],
         "nn_rmse": nn_row["rmse"],
         "nn_poisson": nn_row["poisson"],
-        "train_range": "2024-10 → 2026-03",
-        "valid_range": "2026-04 → 2026-06",
-        "test_range": "2026-07 → 2026-09",
+        "train_range": f"{df['ts'].min().strftime('%Y-%m')} → {(TRAIN_END - pd.Timedelta(hours=1)).strftime('%Y-%m')}",
+        "valid_range": f"{TRAIN_END.strftime('%Y-%m')} → {(VALID_END - pd.Timedelta(hours=1)).strftime('%Y-%m')}",
+        "test_range": f"{VALID_END.strftime('%Y-%m')} → {(TEST_END - pd.Timedelta(hours=1)).strftime('%Y-%m')}",
         "horizon_hours": 24,
         "seq_len_hours": 168,
         "n_stations": len(bundle["stations"]),
